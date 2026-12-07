@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from homeassistant.components.frontend import add_extra_js_url
@@ -13,7 +14,7 @@ from .const import CARD_URL, DOMAIN
 from .coordinator import PriceCoordinator
 
 PLATFORMS = ["sensor"]
-VERSION = "0.1.0"
+VERSION = json.loads((Path(__file__).parent / "manifest.json").read_text(encoding="utf-8"))["version"]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
