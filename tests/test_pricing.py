@@ -8,7 +8,7 @@ import sys
 import types
 import unittest
 
-PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "stromkoll"
+PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "el_kontrollen"
 pkg = types.ModuleType("ge_pkg")
 pkg.__path__ = [str(PKG)]
 sys.modules["ge_pkg"] = pkg
@@ -62,6 +62,18 @@ class Extras(unittest.TestCase):
         self.assertAlmostEqual(pricing.all_in(122.13, o), 122.13 + 82.5)
         self.assertIsNone(pricing.all_in(None, o))
         self.assertEqual(pricing.monthly_fees({"grid_preset": "goteborg_apartment", "contract_fee_monthly": 39}), {"contract": 39.0, "grid": 132.5})
+
+
+class Levels(unittest.TestCase):
+    def test_default_levels(self):
+        lv = pricing.level
+        self.assertEqual([lv(v, {}) for v in (10, 75, 76, 150, 151, 250, 251, 900)],
+                         ["cheap", "cheap", "normal", "normal", "expensive", "expensive", "very_expensive", "very_expensive"])
+        self.assertIsNone(lv(None, {}))
+
+    def test_custom_levels(self):
+        o = {"level_cheap": 50, "level_normal": 100, "level_expensive": 150}
+        self.assertEqual([pricing.level(v, o) for v in (49, 99, 149, 151)], ["cheap", "normal", "expensive", "very_expensive"])
 
 
 class Places(unittest.TestCase):

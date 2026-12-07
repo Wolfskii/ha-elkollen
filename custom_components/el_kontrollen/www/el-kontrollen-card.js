@@ -1,4 +1,4 @@
-/* Strömkoll electricity prices - custom:stromkoll-card
+/* El-kontrollen electricity prices - custom:el-kontrollen-card
  * Shows the price you pay right now for the contract types you pick, plus a quarter-hour price chart.
  * Config:
  *   entity:       sensor.<...>_spot_price   (optional, found automatically)
@@ -6,9 +6,11 @@
  *   contracts:    [rorligt, kvartspris, mix, fast_1y, vintersakra_3m, vintersakra_6m]   (default: all that exist)
  *   title:        heading (default "Electricity price" / "Elpris")
  *   all_in:       false to hide the "incl. grid fee and tax" line (default true)
+ *   colours:      false to turn off the green-to-red price colours (default true)
  *   chart:        false to hide the price chart (default true)
  *   chart_series: auto | spot | kvartspris   (default auto: kvartspris if you track it, otherwise spot)
  */
+const LEVEL_COLOR = { cheap: '#3fb950', normal: '#e8c547', expensive: '#f0883e', very_expensive: '#e5484d' };
 const ORDER = ['rorligt', 'kvartspris', 'mix', 'fast_1y', 'vintersakra_3m', 'vintersakra_6m'];
 
 const I18N = {
@@ -19,9 +21,9 @@ const I18N = {
       rorligt: 'Monthly average, no binding period', kvartspris: 'Changes every 15 minutes, no binding period',
       mix: 'Half fixed, half variable', fast_1y: 'Fixed price, 1 year binding', vintersakra_3m: 'Fixed price for 3 months', vintersakra_6m: 'Fixed price for 6 months',
     },
-    lastMonth: 'last month', allIn: 'incl. grid fee and tax', fees: 'Fixed fees', perMonth: 'kr/month', contractFee: 'contract', gridFee: 'grid', spot: 'Spot price', today: 'Today', low: 'low', high: 'high', avg: 'avg', tomorrow: 'Tomorrow',
-    none: 'No price sensors found. Add the Strömkoll integration.', noData: 'Waiting for prices…',
-    edTitle: 'Title (optional)', edEntity: 'Spot price sensor (optional)', edContracts: 'Contracts to show', edChart: 'Show price chart', edAllIn: 'Show price incl. grid fee and tax', edSeries: 'Chart shows',
+    lastMonth: 'last month', levels: { cheap: 'Cheap', normal: 'Normal', expensive: 'Expensive', very_expensive: 'Very expensive' }, colour: 'Colour by price level', allIn: 'incl. grid fee and tax', fees: 'Fixed fees', perMonth: 'kr/month', contractFee: 'contract', gridFee: 'grid', spot: 'Spot price', today: 'Today', low: 'low', high: 'high', avg: 'avg', tomorrow: 'Tomorrow',
+    none: 'No price sensors found. Add the El-kontrollen integration.', noData: 'Waiting for prices…',
+    edTitle: 'Title (optional)', edEntity: 'Spot price sensor (optional)', edContracts: 'Contracts to show', edChart: 'Show price chart', edColour: 'Colour prices by level (green to red)', edAllIn: 'Show price incl. grid fee and tax', edSeries: 'Chart shows',
     auto: 'Automatic', series_spot: 'Spot price', series_kvartspris: 'Kvartspris (spot + markup)',
   },
   sv: {
@@ -31,9 +33,9 @@ const I18N = {
       rorligt: 'Månadspris, ingen bindningstid', kvartspris: 'Ändras var 15:e minut, ingen bindningstid',
       mix: 'Hälften fast, hälften rörligt', fast_1y: 'Fast pris, 1 års bindningstid', vintersakra_3m: 'Fast pris i 3 månader', vintersakra_6m: 'Fast pris i 6 månader',
     },
-    lastMonth: 'förra månaden', allIn: 'inkl. nät och skatt', fees: 'Fasta avgifter', perMonth: 'kr/månad', contractFee: 'avtal', gridFee: 'elnät', spot: 'Spotpris', today: 'Idag', low: 'lägst', high: 'högst', avg: 'snitt', tomorrow: 'Imorgon',
-    none: 'Inga prissensorer hittades. Lägg till integrationen Strömkoll.', noData: 'Väntar på priser…',
-    edTitle: 'Rubrik (valfritt)', edEntity: 'Spotprissensor (valfritt)', edContracts: 'Avtal att visa', edChart: 'Visa prisdiagram', edAllIn: 'Visa pris inkl. nät och skatt', edSeries: 'Diagrammet visar',
+    lastMonth: 'förra månaden', levels: { cheap: 'Billigt', normal: 'Normalt', expensive: 'Dyrt', very_expensive: 'Mycket dyrt' }, colour: 'Färga efter prisnivå', allIn: 'inkl. nät och skatt', fees: 'Fasta avgifter', perMonth: 'kr/månad', contractFee: 'avtal', gridFee: 'elnät', spot: 'Spotpris', today: 'Idag', low: 'lägst', high: 'högst', avg: 'snitt', tomorrow: 'Imorgon',
+    none: 'Inga prissensorer hittades. Lägg till integrationen El-kontrollen.', noData: 'Väntar på priser…',
+    edTitle: 'Rubrik (valfritt)', edEntity: 'Spotprissensor (valfritt)', edContracts: 'Avtal att visa', edChart: 'Visa prisdiagram', edColour: 'Färga priser efter nivå (grönt till rött)', edAllIn: 'Visa pris inkl. nät och skatt', edSeries: 'Diagrammet visar',
     auto: 'Automatiskt', series_spot: 'Spotpris', series_kvartspris: 'Kvartspris (spot + påslag)',
   },
 };
@@ -44,20 +46,20 @@ const locale = (hass) => ((hass && hass.language) || 'en');
 
 function findSpot(hass, wanted, area) {
   if (wanted && hass.states[wanted]) return hass.states[wanted];
-  return Object.values(hass.states).find((s) => s.attributes && s.attributes.integration === 'stromkoll' && s.attributes.contract === 'spot' && (!area || s.attributes.area === area));
+  return Object.values(hass.states).find((s) => s.attributes && s.attributes.integration === 'el_kontrollen' && s.attributes.contract === 'spot' && (!area || s.attributes.area === area));
 }
 
-class StromkollCard extends HTMLElement {
+class ElKontrollenCard extends HTMLElement {
   setConfig(config) {
-    this._config = { chart: true, chart_series: 'auto', all_in: true, ...config };
+    this._config = { chart: true, chart_series: 'auto', all_in: true, colours: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this._render();
   }
   set hass(hass) { this._hass = hass; this._render(); }
   getCardSize() { return 5; }
   getLayoutOptions() { return { grid_columns: 6, grid_min_columns: 3 }; }
-  static getStubConfig() { return { type: 'custom:stromkoll-card' }; }
-  static getConfigElement() { return document.createElement('stromkoll-card-editor'); }
+  static getStubConfig() { return { type: 'custom:el-kontrollen-card' }; }
+  static getConfigElement() { return document.createElement('el-kontrollen-card-editor'); }
   connectedCallback() { this._t = setInterval(() => this._render(), 60000); }
   disconnectedCallback() { clearInterval(this._t); }
 
@@ -71,17 +73,15 @@ class StromkollCard extends HTMLElement {
 
   _chart(spot, series, T) {
     const pts = [...(spot.attributes.today || []), ...(spot.attributes.tomorrow || [])]
-      .map((p) => ({ t: new Date(p.s), v: Number(p[series]) })).filter((p) => !Number.isNaN(p.v));
+      .map((p) => ({ t: new Date(p.s), v: Number(p[series]), l: p[series === 'q' ? 'ql' : 'pl'] })).filter((p) => !Number.isNaN(p.v));
     if (pts.length < 2) return '';
     const vals = pts.map((p) => p.v);
     const lo = Math.min(0, ...vals), hi = Math.max(...vals), span = (hi - lo) || 1;
-    const sorted = [...vals].sort((a, b) => a - b);
-    const q1 = sorted[Math.floor(sorted.length / 3)], q2 = sorted[Math.floor((sorted.length * 2) / 3)];
     const now = Date.now();
     const n = pts.length, H = 100;
     const bars = pts.map((p, i) => {
       const h = Math.max(1.5, ((p.v - lo) / span) * H);
-      const cls = p.v <= q1 ? 'lo' : p.v >= q2 ? 'hi' : 'mid';
+      const cls = this._config.colours === false ? 'mid' : (p.l || 'normal');
       const cur = p.t.getTime() <= now && now < p.t.getTime() + 900000;
       const past = p.t.getTime() + 900000 <= now;
       const label = p.t.toLocaleString(locale(this._hass), { weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -104,17 +104,19 @@ class StromkollCard extends HTMLElement {
     const spot = findSpot(this._hass, cfg.entity, cfg.area);
     if (!spot) { this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">${esc(T.none)}</div></ha-card>`; return; }
     const area = spot.attributes.area, unit = spot.attributes.unit || 'ore';
-    const all = Object.values(this._hass.states).filter((s) => s.attributes && s.attributes.integration === 'stromkoll' && s.attributes.area === area);
+    const all = Object.values(this._hass.states).filter((s) => s.attributes && s.attributes.integration === 'el_kontrollen' && s.attributes.area === area);
     const by = Object.fromEntries(all.map((s) => [s.attributes.contract, s]));
     const wanted = (cfg.contracts && cfg.contracts.length ? cfg.contracts : ORDER).filter((c) => by[c]);
     const unitTxt = unit === 'sek' ? T.unitSek : T.unitOre;
+    const colours = cfg.colours !== false;
+    const dot = (s) => (colours && LEVEL_COLOR[s.attributes.level] ? `<i class="dot" style="background:${LEVEL_COLOR[s.attributes.level]}" title="${esc(T.levels[s.attributes.level])}"></i>` : '');
     const rows = wanted.map((c) => {
       const s = by[c], est = s.attributes.estimate;
       const prev = c === 'rorligt' && by.rorligt_prev_month && by.rorligt_prev_month.state !== 'unavailable'
         ? ` · ${esc(T.lastMonth)} ${esc(this._fmt(by.rorligt_prev_month.state, unit))}` : '';
       return `<div class="row"><div class="what"><div class="name">${esc(T.names[c])}${est ? `<span class="est">${esc(T.estimate)}</span>` : ''}</div>
         <div class="sub">${esc(T.sub[c])}${prev}</div></div>
-        <div class="price"><span class="v">${esc(this._fmt(s.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
+        <div class="price"><span class="v">${dot(s)}${esc(this._fmt(s.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
         ${cfg.all_in !== false && s.attributes.all_in != null ? `<div class="allin">${esc(this._fmt(s.attributes.all_in, unit))} ${esc(unitTxt)} ${esc(T.allIn)}</div>` : ''}</div></div>`;
     }).join('');
     const head = wanted.length ? by[wanted[0]] : spot;
@@ -128,6 +130,7 @@ class StromkollCard extends HTMLElement {
     if (Number(f0.monthly_fee_contract) > 0) parts.push(`${T.contractFee} ${this._fmt1(f0.monthly_fee_contract)}`);
     if (Number(f0.monthly_fee_grid) > 0) parts.push(`${T.gridFee} ${this._fmt1(f0.monthly_fee_grid)}`);
     const fees = cfg.all_in !== false && parts.length ? `<div class="fees">${esc(T.fees)}: ${esc(parts.join(' + '))} ${esc(T.perMonth)}</div>` : '';
+    const legend = `<div class="legend">${Object.keys(LEVEL_COLOR).map((k) => `<span><i style="background:${LEVEL_COLOR[k]}"></i>${esc(T.levels[k])}</span>`).join('')}</div>`;
     const title = cfg.title || T.title;
     this.shadowRoot.innerHTML = `<style>
       :host { display:block; }
@@ -153,21 +156,23 @@ class StromkollCard extends HTMLElement {
       .stat .l { font-size:.75em; color:var(--secondary-text-color); } .stat .n { font-size:1.05em; font-weight:500; color:var(--primary-text-color); }
       .chart { position:relative; margin-top:14px; }
       svg { width:100%; height:110px; display:block; }
-      .b { fill:var(--secondary-text-color); } .b.lo { fill:#3fb950; } .b.mid { fill:#e8c547; } .b.hi { fill:#e5484d; }
+      .b { fill:var(--secondary-text-color); } .b.cheap { fill:#3fb950; } .b.normal { fill:#e8c547; } .b.expensive { fill:#f0883e; } .b.very_expensive { fill:#e5484d; } .b.mid { fill:var(--secondary-text-color); }
+      .legend { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:8px; font-size:.75em; color:var(--secondary-text-color); } .legend i { display:inline-block; width:.7em; height:.7em; border-radius:50%; margin-right:5px; }
+      .dot { display:inline-block; width:.55em; height:.55em; border-radius:50%; margin-right:.4em; vertical-align:middle; }
       .b.past { opacity:.4; } .b.cur { opacity:1; stroke:var(--primary-text-color); stroke-width:.25; vector-effect:non-scaling-stroke; }
       .avg { stroke:var(--secondary-text-color); stroke-width:1; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; opacity:.7; }
       .ticks { position:relative; height:1.4em; margin-top:4px; }
       .tick { position:absolute; transform:translateX(-50%); font-size:.72em; color:var(--secondary-text-color); } .tick.day { font-weight:600; transform:none; }
     </style>
     <ha-card><div class="top"><div class="title">${esc(title)}<span class="area">${esc(area)}</span></div>
-      <div class="big"><span class="v">${esc(this._fmt(head.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
+      <div class="big"><span class="v">${dot(head)}${esc(this._fmt(head.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
       <div class="l">${esc(T.now)}${wanted.length ? ' · ' + esc(T.names[wanted[0]]) : ''}</div></div></div>
-      <div class="rows">${rows}</div>${fees}${stats}${chart}</ha-card>`;
+      <div class="rows">${rows}</div>${fees}${stats}${chart}${chart && colours ? legend : ''}</ha-card>`;
   }
 }
-customElements.define('stromkoll-card', StromkollCard);
+customElements.define('el-kontrollen-card', ElKontrollenCard);
 
-class StromkollCardEditor extends HTMLElement {
+class ElKontrollenCardEditor extends HTMLElement {
   setConfig(config) { this._config = config; this._draw(); }
   set hass(hass) { this._hass = hass; this._draw(); }
   _draw() {
@@ -184,19 +189,20 @@ class StromkollCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = [
       { name: 'title', label_key: 'edTitle', selector: { text: {} } },
-      { name: 'entity', label_key: 'edEntity', selector: { entity: { domain: 'sensor', integration: 'stromkoll' } } },
+      { name: 'entity', label_key: 'edEntity', selector: { entity: { domain: 'sensor', integration: 'el_kontrollen' } } },
       { name: 'contracts', label_key: 'edContracts', selector: { select: { multiple: true, mode: 'list', options: ORDER.map((c) => ({ value: c, label: T.names[c] })) } } },
       { name: 'all_in', label_key: 'edAllIn', selector: { boolean: {} } },
+      { name: 'colours', label_key: 'edColour', selector: { boolean: {} } },
       { name: 'chart', label_key: 'edChart', selector: { boolean: {} } },
       { name: 'chart_series', label_key: 'edSeries', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: T.auto }, { value: 'spot', label: T.series_spot }, { value: 'kvartspris', label: T.series_kvartspris }] } } },
     ];
-    this._form.data = { chart: true, all_in: true, chart_series: 'auto', ...this._config };
+    this._form.data = { chart: true, all_in: true, colours: true, chart_series: 'auto', ...this._config };
   }
 }
-customElements.define('stromkoll-card-editor', StromkollCardEditor);
+customElements.define('el-kontrollen-card-editor', ElKontrollenCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'stromkoll-card', name: 'Strömkoll electricity price',
+  type: 'el-kontrollen-card', name: 'El-kontrollen electricity price',
   description: 'Current price per Göteborg Energi contract type plus a quarter-hour price chart', preview: false,
 });

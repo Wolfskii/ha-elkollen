@@ -23,6 +23,9 @@ from .const import (
     CONF_MARKUP_RORLIGT,
     CONF_CONTRACT_MONTHLY,
     CONF_ENERGY_TAX,
+    CONF_LEVEL_CHEAP,
+    CONF_LEVEL_EXPENSIVE,
+    CONF_LEVEL_NORMAL,
     CONF_GRID_MONTHLY,
     CONF_GRID_ORE,
     CONF_GRID_PRESET,
@@ -111,7 +114,19 @@ def _costs_schema(current: dict[str, Any]) -> vol.Schema:
     )
 
 
-class StromkollConfigFlow(ConfigFlow, domain=DOMAIN):
+def _levels_schema(current: dict[str, Any]) -> vol.Schema:
+    ore = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=0, max=1000, step=1, unit_of_measurement="öre/kWh", mode="box")
+    )
+    return vol.Schema(
+        {
+            vol.Required(k, default=current.get(k, DEFAULTS[k])): ore
+            for k in (CONF_LEVEL_CHEAP, CONF_LEVEL_NORMAL, CONF_LEVEL_EXPENSIVE)
+        }
+    )
+
+
+class ElKontrollenConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
@@ -226,19 +241,25 @@ class StromkollConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_costs(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            data = dict(self._data)
-            title = f"Strömkoll {data[CONF_AREA]}" + (f" ({data[CONF_PLACE]})" if data.get(CONF_PLACE) else "")
-            return self.async_create_entry(title=title, data=data, options={**self._prices, **user_input})
+            self._prices = {**self._prices, **user_input}
+            return await self.async_step_levels()
         current = {CONF_ENERGY_TAX: self._tax} if self._tax is not None else {}
         return self.async_show_form(step_id="costs", data_schema=_costs_schema(current))
+
+    async def async_step_levels(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            data = dict(self._data)
+            title = f"El-kontrollen {data[CONF_AREA]}" + (f" ({data[CONF_PLACE]})" if data.get(CONF_PLACE) else "")
+            return self.async_create_entry(title=title, data=data, options={**self._prices, **user_input})
+        return self.async_show_form(step_id="levels", data_schema=_levels_schema({}))
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        return StromkollOptionsFlow()
+        return ElKontrollenOptionsFlow()
 
 
-class StromkollOptionsFlow(OptionsFlow):
+class ElKontrollenOptionsFlow(OptionsFlow):
     def __init__(self) -> None:
         self._contracts: list[str] = []
         self._prices: dict[str, Any] = {}
@@ -268,7 +289,14 @@ class StromkollOptionsFlow(OptionsFlow):
 
     async def async_step_costs(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
+            self._prices = {**self._prices, **user_input}
+            return await self.async_step_levels()
+        current = {**self.config_entry.data, **self.config_entry.options}
+        return self.async_show_form(step_id="costs", data_schema=_costs_schema(current))
+
+    async def async_step_levels(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
             # contracts live in the entry options (they override the data from setup)
             return self.async_create_entry(data={**self._prices, **user_input, CONF_CONTRACTS: self._contracts})
         current = {**self.config_entry.data, **self.config_entry.options}
-        return self.async_show_form(step_id="costs", data_schema=_costs_schema(current))
+        return self.async_show_form(step_id="levels", data_schema=_levels_schema(current))

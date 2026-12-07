@@ -1,13 +1,13 @@
 {
-  "domain": "stromkoll",
-  "name": "Strömkoll",
+  "domain": "el_kontrollen",
+  "name": "El-kontrollen",
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["http", "frontend"],
-  "documentation": "https://github.com/Wolfskii/Str-mkoll",
+  "documentation": "https://github.com/Wolfskii/El-kontrollen",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Wolfskii/Str-mkoll/issues",
+  "issue_tracker": "https://github.com/Wolfskii/El-kontrollen/issues",
   "requirements": [],
   "version": "0.1.0"
 }

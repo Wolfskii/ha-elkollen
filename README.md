@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/logo.png" alt="Strömkoll" width="140"></p>
+<p align="left"><img src="docs/logo.png" alt="El-kontrollen" width="140"></p>
 
-# Strömkoll – electricity prices for Home Assistant
+# El-kontrollen – electricity prices for Home Assistant
 
 Live electricity prices for the contract types of **Göteborg Energi** (private customers): **Rörligt**, **Kvartspris**, **Mix**, **Fast** and **Vintersäkra**, plus the Nord Pool spot price for **any Swedish price area** (SE1–SE4). Find your area by typing your city or municipality. Includes a ready-made dashboard card. English and Swedish (*svenska*).
 
@@ -17,7 +17,11 @@ Live electricity prices for the contract types of **Göteborg Energi** (private 
 | **Mix** | Half Fast (1 year), half Rörligt. |
 | **Fast 1 year**, **Vintersäkra 3 / 6 months** | Fixed prices you enter (as shown on goteborgenergi.se). |
 
-Sensors (one device per price area, e.g. *Strömkoll SE3*): spot price now / next quarter / today's average, lowest and highest, plus one sensor per contract you track. Units are öre/kWh (default) or SEK/kWh, with or without VAT.
+Sensors (one device per price area, e.g. *El-kontrollen SE3*): spot price now / next quarter / today's average, lowest and highest, plus one sensor per contract you track. Units are öre/kWh (default) or SEK/kWh, with or without VAT.
+
+### Price colours
+
+Like on elprisetjustnu.se, prices are coloured by how expensive they are: **green** (cheap), **yellow** (normal), **orange** (expensive), **red** (very expensive). The card shows a coloured dot next to every price and colours each bar of the chart; a sensor *Price level* (`cheap` / `normal` / `expensive` / `very_expensive`) is available for automations, and every price sensor has a `level` attribute. The limits are öre/kWh **including VAT** (defaults 75 / 150 / 250) and are set in the last setup step; change them under **Configure** to match what feels cheap to you. Turn the colours off in the card with `colours: false`.
 
 ### Grid fee, energy tax and monthly fees (optional)
 
@@ -33,23 +37,24 @@ The markups and fixed prices default to what Göteborg Energi's public price com
 
 ## Install
 
-1. In Home Assistant open **HACS**, menu **Custom repositories**, add `https://github.com/Wolfskii/Str-mkoll` as type **Integration**, then download **Strömkoll**.
+1. In Home Assistant open **HACS**, menu **Custom repositories**, add `https://github.com/Wolfskii/El-kontrollen` as type **Integration**, then download **El-kontrollen**.
 2. Restart Home Assistant.
-3. **Settings → Devices & services → Add integration → Strömkoll.**
+3. **Settings → Devices & services → Add integration → El-kontrollen.**
 4. Type your **city or municipality** and the right price area is found for you (all 290 municipalities are built in; the few that lie in two areas ask you to choose). Or leave it empty and pick SE1–SE4 yourself. Then pick the contracts you want to follow (your own contract is just one option) and check the prices.
 5. **Several areas?** Add the integration once per area (for example SE3 at home and SE4 for a cabin in Skåne). Each area becomes its own device.
 6. Change contracts or prices later under the integration's **Configure**.
 
 ## The dashboard card
 
-The card is registered automatically (no resource to add). Add it from the card picker (*Strömkoll electricity price*) or in YAML:
+The card is registered automatically (no resource to add). Add it from the card picker (*El-kontrollen electricity price*) or in YAML:
 
 ```yaml
-type: custom:stromkoll-card
+type: custom:el-kontrollen-card
 # everything below is optional
 title: Elpris
 area: SE3                                # which area's card this is, when you track several
 contracts: [rorligt, kvartspris, mix]   # which contracts to show; default: all you track
+colours: true                            # green-to-red price colours
 all_in: true                             # the "incl. grid fee and tax" line and fixed fees
 chart: true                              # price chart for today and tomorrow
 chart_series: auto                       # auto | spot | kvartspris

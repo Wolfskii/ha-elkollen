@@ -9,6 +9,10 @@ from __future__ import annotations
 from typing import Mapping
 
 from .const import (
+    CONF_LEVEL_CHEAP,
+    CONF_LEVEL_EXPENSIVE,
+    CONF_LEVEL_NORMAL,
+    LEVELS,
     CONF_ENERGY_TAX,
     CONF_GRID_ORE,
     CONF_GRID_PRESET,
@@ -98,3 +102,18 @@ def all_in(price_incl_vat: float | None, options: Mapping) -> float | None:
 def monthly_fees(options: Mapping) -> dict[str, float]:
     """Fixed monthly fees in kr incl. VAT: the electricity contract and the grid."""
     return {"contract": float(opt(options, CONF_CONTRACT_MONTHLY)), "grid": grid(options)[1]}
+
+
+def level(price_ore_incl_vat: float | None, options: Mapping) -> str | None:
+    """cheap / normal / expensive / very_expensive for a price in öre/kWh incl. VAT."""
+    if price_ore_incl_vat is None:
+        return None
+    limits = (
+        float(opt(options, CONF_LEVEL_CHEAP)),
+        float(opt(options, CONF_LEVEL_NORMAL)),
+        float(opt(options, CONF_LEVEL_EXPENSIVE)),
+    )
+    for name, limit in zip(LEVELS, limits):
+        if price_ore_incl_vat <= limit:
+            return name
+    return LEVELS[-1]

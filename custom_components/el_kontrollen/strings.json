@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Strömkoll – where do you live?",
+        "title": "El-kontrollen – where do you live?",
         "description": "Type your **city or municipality** (e.g. *Göteborg*, *Malmö*, *Umeå*) and the right price area is found for you. Or leave it empty and pick the area yourself. Sweden has four: SE1 (far north) to SE4 (south). To follow several areas, add the integration once per area.",
         "data": {
           "search": "City or municipality (Stad eller kommun)",
@@ -53,6 +53,15 @@
           "grid_fee_monthly": "Own grid monthly fee (kr/month incl. VAT)",
           "contract_fee_monthly": "Electricity contract monthly fee (kr/month incl. VAT)"
         }
+      },
+      "levels": {
+        "title": "Price colours",
+        "description": "Prices are coloured by how expensive they are, like on elprisetjustnu.se: **green** (cheap), **yellow** (normal), **orange** (expensive), **red** (very expensive). Set the upper limit of each level in öre/kWh **including VAT**; everything above the last limit is red. The defaults are a starting point: adjust them to what feels cheap or expensive to you.",
+        "data": {
+          "level_cheap": "Green up to (öre/kWh)",
+          "level_normal": "Yellow up to (öre/kWh)",
+          "level_expensive": "Orange up to (öre/kWh) – above is red"
+        }
       }
     },
     "error": {
@@ -93,6 +102,15 @@
           "grid_fee_ore": "Own grid transfer fee (öre/kWh incl. VAT)",
           "grid_fee_monthly": "Own grid monthly fee (kr/month incl. VAT)",
           "contract_fee_monthly": "Electricity contract monthly fee (kr/month incl. VAT)"
+        }
+      },
+      "levels": {
+        "title": "Price colours",
+        "description": "Prices are coloured by how expensive they are, like on elprisetjustnu.se: **green** (cheap), **yellow** (normal), **orange** (expensive), **red** (very expensive). Set the upper limit of each level in öre/kWh **including VAT**; everything above the last limit is red. The defaults are a starting point: adjust them to what feels cheap or expensive to you.",
+        "data": {
+          "level_cheap": "Green up to (öre/kWh)",
+          "level_normal": "Yellow up to (öre/kWh)",
+          "level_expensive": "Orange up to (öre/kWh) – above is red"
         }
       }
     },
@@ -173,6 +191,15 @@
       },
       "grid_and_tax": {
         "name": "Grid fee and energy tax"
+      },
+      "price_level": {
+        "name": "Price level",
+        "state": {
+          "cheap": "Cheap",
+          "normal": "Normal",
+          "expensive": "Expensive",
+          "very_expensive": "Very expensive"
+        }
       }
     }
   }

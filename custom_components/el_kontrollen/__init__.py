@@ -1,4 +1,4 @@
-"""Strömkoll: spot price and electricity-contract prices with a Lovelace card."""
+"""El-kontrollen: spot price and electricity-contract prices with a Lovelace card."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ VERSION = "0.1.0"
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     """Serve the Lovelace card and load it automatically (no manual resource)."""
-    js = Path(__file__).parent / "www" / "stromkoll-card.js"
+    js = Path(__file__).parent / "www" / "el-kontrollen-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(js), False)])
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
     return True

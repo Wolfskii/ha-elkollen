@@ -1,7 +1,7 @@
-"""Constants for Strömkoll."""
+"""Constants for El-kontrollen."""
 
-DOMAIN = "stromkoll"
-CARD_URL = "/stromkoll/stromkoll-card.js"
+DOMAIN = "el_kontrollen"
+CARD_URL = "/el_kontrollen/el-kontrollen-card.js"
 
 CONF_AREA = "area"
 CONF_CONTRACTS = "contracts"
@@ -12,6 +12,9 @@ CONF_GRID_PRESET = "grid_preset"
 CONF_GRID_ORE = "grid_fee_ore"
 CONF_GRID_MONTHLY = "grid_fee_monthly"
 CONF_CONTRACT_MONTHLY = "contract_fee_monthly"
+CONF_LEVEL_CHEAP = "level_cheap"
+CONF_LEVEL_NORMAL = "level_normal"
+CONF_LEVEL_EXPENSIVE = "level_expensive"
 CONF_UNIT = "unit"
 CONF_VAT = "include_vat"
 CONF_MARKUP_RORLIGT = "markup_rorligt"
@@ -48,7 +51,14 @@ DEFAULTS = {
     CONF_GRID_ORE: 0.0,
     CONF_GRID_MONTHLY: 0.0,
     CONF_CONTRACT_MONTHLY: 0.0,
+    # Price-level colours (öre/kWh incl. VAT): up to CHEAP = green, up to NORMAL = yellow,
+    # up to EXPENSIVE = orange, above = red. Tune them to what feels cheap to you.
+    CONF_LEVEL_CHEAP: 75.0,
+    CONF_LEVEL_NORMAL: 150.0,
+    CONF_LEVEL_EXPENSIVE: 250.0,
 }
+
+LEVELS = ["cheap", "normal", "expensive", "very_expensive"]
 
 # Grid-fee presets for Göteborg Energi Nät (2026 price list, incl. VAT): (öre/kWh, kr/month).
 # House customers also pay a power fee (kr/kW of the monthly top-3 hours) that is not modelled.

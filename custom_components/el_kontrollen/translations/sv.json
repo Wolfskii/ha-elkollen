@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Strömkoll – var bor du?",
+        "title": "El-kontrollen – var bor du?",
         "description": "Skriv din **stad eller kommun** (t.ex. *Göteborg*, *Malmö*, *Umeå*) så hittas rätt elområde åt dig. Eller lämna tomt och välj området själv. Sverige har fyra: SE1 (längst norr) till SE4 (söder). Vill du följa flera områden lägger du till integrationen en gång per område.",
         "data": {
           "search": "Stad eller kommun (City or municipality)",
@@ -53,6 +53,15 @@
           "grid_fee_monthly": "Egen nätavgift per månad (kr inkl. moms)",
           "contract_fee_monthly": "Månadsavgift elavtal (kr/månad inkl. moms)"
         }
+      },
+      "levels": {
+        "title": "Priskulörer",
+        "description": "Priser färgas efter hur dyra de är, som på elprisetjustnu.se: **grönt** (billigt), **gult** (normalt), **orange** (dyrt), **rött** (mycket dyrt). Ange övre gräns för varje nivå i öre/kWh **inklusive moms**; allt över sista gränsen är rött. Standardvärdena är en startpunkt: justera efter vad som känns billigt eller dyrt för dig.",
+        "data": {
+          "level_cheap": "Grönt upp till (öre/kWh)",
+          "level_normal": "Gult upp till (öre/kWh)",
+          "level_expensive": "Orange upp till (öre/kWh) – över är rött"
+        }
       }
     },
     "error": {
@@ -93,6 +102,15 @@
           "grid_fee_ore": "Egen överföringsavgift (öre/kWh inkl. moms)",
           "grid_fee_monthly": "Egen nätavgift per månad (kr inkl. moms)",
           "contract_fee_monthly": "Månadsavgift elavtal (kr/månad inkl. moms)"
+        }
+      },
+      "levels": {
+        "title": "Priskulörer",
+        "description": "Priser färgas efter hur dyra de är, som på elprisetjustnu.se: **grönt** (billigt), **gult** (normalt), **orange** (dyrt), **rött** (mycket dyrt). Ange övre gräns för varje nivå i öre/kWh **inklusive moms**; allt över sista gränsen är rött. Standardvärdena är en startpunkt: justera efter vad som känns billigt eller dyrt för dig.",
+        "data": {
+          "level_cheap": "Grönt upp till (öre/kWh)",
+          "level_normal": "Gult upp till (öre/kWh)",
+          "level_expensive": "Orange upp till (öre/kWh) – över är rött"
         }
       }
     },
@@ -173,6 +191,15 @@
       },
       "grid_and_tax": {
         "name": "Elnätsavgift och energiskatt"
+      },
+      "price_level": {
+        "name": "Prisnivå",
+        "state": {
+          "cheap": "Billigt",
+          "normal": "Normalt",
+          "expensive": "Dyrt",
+          "very_expensive": "Mycket dyrt"
+        }
       }
     }
   }
