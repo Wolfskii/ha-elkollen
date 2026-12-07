@@ -2,9 +2,9 @@
 
 # Elkollen – electricity prices for Home Assistant
 
-Live electricity prices for the contract types of **Göteborg Energi** (private customers): **Rörligt**, **Kvartspris**, **Mix**, **Fast** and **Vintersäkra**, plus the Nord Pool spot price for **any Swedish price area** (SE1–SE4). Find your area by typing your city or municipality. Includes a ready-made dashboard card. English and Swedish (*svenska*).
+Live electricity prices for Sweden: contract prices for **Rörligt**, **Kvartspris**, **Mix**, **Fast** and **Vintersäkra**, plus the Nord Pool spot price for **any Swedish price area** (SE1–SE4). Find your area by typing your city or municipality. Includes a ready-made dashboard card. English and Swedish (*svenska*).
 
-> Unofficial. Not affiliated with or endorsed by Göteborg Energi. Spot prices come from the free [elprisetjustnu.se](https://www.elprisetjustnu.se/) service; no account or API key is needed.
+> Unofficial. Not affiliated with or endorsed by any electricity supplier or grid company. Spot prices come from the free [elprisetjustnu.se](https://www.elprisetjustnu.se/) service; no account or API key is needed.
 
 ![Card preview](docs/card-preview.png)
 
@@ -15,7 +15,7 @@ Live electricity prices for the contract types of **Göteborg Energi** (private 
 | **Rörligt** (monthly price) | Mean of **all** quarter-hour spot prices of the calendar month + markup, + 25 % VAT. While the month is running it is an *estimate* (mean so far); the previous month's final price is a separate sensor. |
 | **Kvartspris** | Spot price of the current 15-minute quarter + markup, + 25 % VAT. |
 | **Mix** | Half Fast (1 year), half Rörligt. |
-| **Fast 1 year**, **Vintersäkra 3 / 6 months** | Fixed prices you enter (as shown on goteborgenergi.se). |
+| **Fast 1 year**, **Vintersäkra 3 / 6 months** | Fixed prices you enter (as published in your supplier's price list). |
 
 Sensors (one device per price area, e.g. *Elkollen SE3*): spot price now / next quarter / today's average, lowest and highest, plus one sensor per contract you track. Units are öre/kWh (default) or SEK/kWh, with or without VAT.
 
@@ -28,12 +28,12 @@ Like on elprisetjustnu.se, prices are coloured by how expensive they are: **gree
 The contract price above is the electricity price only. For an **all-in price per kWh** the setup has a last step for the extras; each contract sensor then also carries an `all_in` attribute and the card shows an "incl. grid fee and tax" line plus your fixed monthly fees:
 
 - **Energy tax** is fetched for your municipality from [boio.se's open API](https://boio.se/el/api) during setup (45 öre/kWh incl. VAT is the 2026 standard rate; some northern municipalities have a reduced rate). You can edit it.
-- **Grid fee (elnätsavgift)** depends on your grid owner, so the owner's price list can't be fetched automatically. There are ready-made 2026 price lists for **Göteborg Energi Nät** (apartment: 132.50 kr/month + 37.5 öre/kWh; house up to 63 A: 205 kr/month + 23 öre/kWh), or choose *Own values* and type your owner's transfer fee and monthly fee. A house's power fee (kr/kW of the monthly top-3 hours) is not included. A sensor *Grid fee and energy tax* shows the combined per-kWh amount.
+- **Grid fee (elnätsavgift)** depends on your grid owner, so the owner's price list can't be fetched automatically. There are ready-made 2026 price lists for the **Göteborg grid** (apartment: 132.50 kr/month + 37.5 öre/kWh; house up to 63 A: 205 kr/month + 23 öre/kWh), or choose *Own values* and type your owner's transfer fee and monthly fee. A house's power fee (kr/kW of the monthly top-3 hours) is not included. A sensor *Grid fee and energy tax* shows the combined per-kWh amount.
 - **Contract monthly fee**: the fixed fee on your electricity contract is not published in a machine-readable way, so enter it from your invoice (0 = ignore).
 
 ### About the default prices (please check them)
 
-The markups and fixed prices default to what Göteborg Energi's public price comparison implied when this was written (Rörligt 15.65 öre/kWh, Kvartspris 10.89 öre/kWh, both excluding VAT; Fast 1 year 151.50, Vintersäkra 3 months 215.63, Vintersäkra 6 months 172.63 öre/kWh including VAT). Offers and markups change, so compare with your own contract or invoice and adjust them under **Configure**.
+The markups and fixed prices default to what a public price comparison implied when this was written (Rörligt 15.65 öre/kWh, Kvartspris 10.89 öre/kWh, both excluding VAT; Fast 1 year 151.50, Vintersäkra 3 months 215.63, Vintersäkra 6 months 172.63 öre/kWh including VAT). Offers and markups change, so compare with your own contract or invoice and adjust them under **Configure**.
 
 ## Install
 
@@ -64,8 +64,8 @@ chart_series: auto                       # auto | spot | kvartspris
 
 ## Development
 
-`python -m unittest discover -s tests` checks the price maths against the numbers on Göteborg Energi's site and the city lookup. The municipality-to-area table comes from [boio.se's open API](https://boio.se/el/api).
+`python -m unittest discover -s tests` checks the price maths against the numbers in a public price comparison and the city lookup. The municipality-to-area table comes from [boio.se's open API](https://boio.se/el/api).
 
 ## På svenska
 
-Integrationen visar aktuellt elpris för Göteborg Energis avtal (Rörligt, Kvartspris, Mix, Fast och Vintersäkra) samt spotpriset för ditt elområde, och har ett färdigt kort för dashboarden. Välj vilka avtal du vill följa; kortet visar valfria av dem. Priser exkluderar elnätsavgift, energiskatt och fast månadsavgift. Kontrollera påslag och fasta priser mot ditt avtal under *Konfigurera*.
+Integrationen visar aktuellt elpris för svenska elavtal (Rörligt, Kvartspris, Mix, Fast och Vintersäkra) samt spotpriset för ditt elområde, och har ett färdigt kort för dashboarden. Välj vilka avtal du vill följa; kortet visar valfria av dem. Priser exkluderar elnätsavgift, energiskatt och fast månadsavgift. Kontrollera påslag och fasta priser mot ditt avtal under *Konfigurera*.

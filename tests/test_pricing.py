@@ -1,4 +1,4 @@
-"""Pricing maths, checked against the numbers on goteborgenergi.se (Dec 2026 comparison).
+"""Pricing maths, checked against a public price comparison (Dec 2026).
 
 The package __init__ imports Home Assistant, so const.py and pricing.py are loaded directly.
 """

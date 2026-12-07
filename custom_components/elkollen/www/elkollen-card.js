@@ -204,5 +204,5 @@ customElements.define('elkollen-card-editor', ElkollenCardEditor);
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'elkollen-card', name: 'Elkollen electricity price',
-  description: 'Current price per Göteborg Energi contract type plus a quarter-hour price chart', preview: false,
+  description: 'Current price per Swedish electricity contract type plus a quarter-hour price chart', preview: false,
 });

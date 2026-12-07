@@ -25,14 +25,14 @@
       },
       "contracts": {
         "title": "Contracts to track ({area})",
-        "description": "Choose the Göteborg Energi contract types you want to follow. You only need the ones you want to see; your own contract is just one of them. Prices come from the free elprisetjustnu.se service, so no account or API key is needed.",
+        "description": "Choose the contract types you want to follow. You only need the ones you want to see; your own contract is just one of them. Prices come from the free elprisetjustnu.se service, so no account or API key is needed.",
         "data": {
           "contracts": "Contracts (Avtal)"
         }
       },
       "prices": {
         "title": "Contract prices (Avtalspriser)",
-        "description": "The markups (*påslag* + *rörliga kostnader*) are what Göteborg Energi adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown on goteborgenergi.se. The defaults match the public price comparison on the site, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
+        "description": "The markups (*påslag* + *rörliga kostnader*) are what your electricity supplier adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown in your supplier's price list. The defaults match a public price comparison, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
         "data": {
           "markup_rorligt": "Rörligt markup (öre/kWh, excl. VAT)",
           "markup_kvartspris": "Kvartspris markup (öre/kWh, excl. VAT)",
@@ -45,7 +45,7 @@
       },
       "costs": {
         "title": "Grid fee, energy tax and monthly fees",
-        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg Energi Nät price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
+        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg grid price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
         "data": {
           "energy_tax": "Energy tax (öre/kWh incl. VAT)",
           "grid_preset": "Grid fee price list",
@@ -82,7 +82,7 @@
       },
       "prices": {
         "title": "Contract prices",
-        "description": "The markups (*påslag* + *rörliga kostnader*) are what Göteborg Energi adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown on goteborgenergi.se. The defaults match the public price comparison on the site, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
+        "description": "The markups (*påslag* + *rörliga kostnader*) are what your electricity supplier adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown in your supplier's price list. The defaults match a public price comparison, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
         "data": {
           "markup_rorligt": "Rörligt markup (öre/kWh, excl. VAT)",
           "markup_kvartspris": "Kvartspris markup (öre/kWh, excl. VAT)",
@@ -95,7 +95,7 @@
       },
       "costs": {
         "title": "Grid fee, energy tax and monthly fees",
-        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg Energi Nät price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
+        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg grid price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
         "data": {
           "energy_tax": "Energy tax (öre/kWh incl. VAT)",
           "grid_preset": "Grid fee price list",
@@ -146,8 +146,8 @@
     "grid_preset": {
       "options": {
         "none": "Own values (below)",
-        "goteborg_apartment": "Göteborg Energi Nät – apartment, 2026 (132.50 kr/month + 37.5 öre/kWh)",
-        "goteborg_house": "Göteborg Energi Nät – house up to 63 A, 2026 (205 kr/month + 23 öre/kWh)"
+        "goteborg_apartment": "Göteborg grid – apartment, 2026 (132.50 kr/month + 37.5 öre/kWh)",
+        "goteborg_house": "Göteborg grid – house up to 63 A, 2026 (205 kr/month + 23 öre/kWh)"
       }
     }
   },

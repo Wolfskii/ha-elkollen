@@ -26,7 +26,7 @@ CONF_FIXED_VINTERSAKRA_6M = "fixed_vintersakra_6m"
 AREAS = ["SE1", "SE2", "SE3", "SE4"]
 DEFAULT_AREA = "SE3"
 
-# Every Göteborg Energi contract type for private customers.
+# The contract types offered to Swedish private customers.
 CONTRACTS = ["rorligt", "kvartspris", "mix", "fast_1y", "vintersakra_3m", "vintersakra_6m"]
 DEFAULT_CONTRACTS = ["rorligt", "kvartspris"]
 
@@ -36,7 +36,7 @@ UNIT_SEK = "sek"
 VAT = 1.25  # 25 % Swedish VAT on electricity
 
 # Markups are öre/kWh excluding VAT (påslag + rörliga kostnader). Fixed prices are
-# öre/kWh including VAT, exactly as shown on goteborgenergi.se. Defaults were derived from
+# öre/kWh including VAT, as published in the supplier's price list. Defaults were derived from
 # the public price comparison on the website; contracts change, so they are editable.
 DEFAULTS = {
     CONF_MARKUP_RORLIGT: 15.65,
@@ -60,7 +60,7 @@ DEFAULTS = {
 
 LEVELS = ["cheap", "normal", "expensive", "very_expensive"]
 
-# Grid-fee presets for Göteborg Energi Nät (2026 price list, incl. VAT): (öre/kWh, kr/month).
+# Grid-fee presets for the Göteborg grid (2026 price list, incl. VAT): (öre/kWh, kr/month).
 # House customers also pay a power fee (kr/kW of the monthly top-3 hours) that is not modelled.
 GRID_PRESETS = {
     "goteborg_apartment": (37.5, 132.5),
