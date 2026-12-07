@@ -8,6 +8,8 @@ Live electricity prices for Sweden: contract prices for **Rörligt**, **Kvartspr
 
 ![Card preview](docs/card-preview.png)
 
+*Preview with sample data and every contract type ticked. Your card shows only the contracts you track; it fills in as you add more under Configure.*
+
 ## What you get
 
 | Contract | How the price is calculated here |
@@ -46,21 +48,36 @@ The markups and fixed prices default to what a public price comparison implied w
 
 ## The dashboard card
 
-The card is registered automatically (no resource to add). Add it from the card picker (*Elkollen electricity price*) or in YAML:
+The card is registered automatically (no resource to add). Add it from the card picker (*Elkollen electricity price*), which has a visual editor for all options below, or in YAML:
 
 ```yaml
 type: custom:elkollen-card
-# everything below is optional
+area: SE3                 # which area's card this is, when you track several
 title: Elpris
-area: SE3                                # which area's card this is, when you track several
-contracts: [rorligt, kvartspris, mix]   # which contracts to show; default: all you track
-colours: true                            # green-to-red price colours
-all_in: true                             # the "incl. grid fee and tax" line and fixed fees
-chart: true                              # price chart for today and tomorrow
-chart_series: auto                       # auto | spot | kvartspris
+contracts: [rorligt, kvartspris, mix]
+layout: grid
 ```
 
-`contracts` accepts `rorligt`, `kvartspris`, `mix`, `fast_1y`, `vintersakra_3m`, `vintersakra_6m`. The card shows the Home Assistant language (English or Swedish). Tomorrow's prices appear in the chart once they are published (about 13:00).
+| Option | Default | What it does |
+| --- | --- | --- |
+| `area` / `entity` | first found | Pick the price area (`SE1`–`SE4`) or a specific spot-price sensor. |
+| `title` | Electricity price / Elpris | Heading. |
+| `contracts` | all you track | Which contracts to show and in which order: `rorligt`, `kvartspris`, `mix`, `fast_1y`, `vintersakra_3m`, `vintersakra_6m`. |
+| `layout` | `list` | `list` (rows) or `grid` (each contract as a tile, good for wide panel views). |
+| `colours` | `true` | Green-to-red price colours. |
+| `all_in` | `true` | The "incl. grid fee and tax" line and fixed monthly fees. |
+| `show_header` | `true` | The big headline price. |
+| `show_descriptions` | `true` | The grey caption under each contract. |
+| `show_stats` | `true` | Spot price and today's low / average / high. |
+| `chart` | `true` | The quarter-hour price chart. |
+| `chart_series` | `auto` | `auto`, `spot` or `kvartspris`. |
+| `chart_days` | `both` | `both` (today and tomorrow, once published about 13:00) or `today`. |
+| `chart_height` | `110` | Chart height in pixels. |
+| `show_legend` | `true` | The colour legend under the chart. |
+
+The card shows the Home Assistant language (English or Swedish). In a panel view with `layout: grid` and a taller chart it looks like this:
+
+![Panel layout](docs/card-panel.png)
 
 ## Development
 

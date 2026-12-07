@@ -6,3 +6,4 @@
 - Lovelace card with the contract prices and a quarter-hour price chart, English and Swedish.
 - Optional extras: energy tax (fetched per municipality), grid fee (Göteborg grid presets or your own values) and monthly fees, shown on the card as an all-in price per kWh.
 - Price colours (green / yellow / orange / red) with adjustable limits, on the card and as a *Price level* sensor.
+- Card options: `layout` (list or grid tiles), `chart_days`, `chart_height`, `show_header`, `show_descriptions`, `show_stats`, `show_legend`; all in the visual editor.

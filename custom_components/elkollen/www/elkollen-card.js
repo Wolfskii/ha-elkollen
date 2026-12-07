@@ -9,6 +9,13 @@
  *   colours:      false to turn off the green-to-red price colours (default true)
  *   chart:        false to hide the price chart (default true)
  *   chart_series: auto | spot | kvartspris   (default auto: kvartspris if you track it, otherwise spot)
+ *   chart_days:   both | today               (default both: today and tomorrow when published)
+ *   chart_height: chart height in px         (default 110)
+ *   layout:       list | grid                (default list; grid shows each contract as a tile, good for wide panels)
+ *   show_header:        false to hide the big headline price      (default true)
+ *   show_descriptions:  false to hide the grey contract captions   (default true)
+ *   show_stats:         false to hide spot price / today low-avg-high (default true)
+ *   show_legend:        false to hide the colour legend            (default true)
  */
 const LEVEL_COLOR = { cheap: '#3fb950', normal: '#e8c547', expensive: '#f0883e', very_expensive: '#e5484d' };
 const ORDER = ['rorligt', 'kvartspris', 'mix', 'fast_1y', 'vintersakra_3m', 'vintersakra_6m'];
@@ -23,7 +30,7 @@ const I18N = {
     },
     lastMonth: 'last month', levels: { cheap: 'Cheap', normal: 'Normal', expensive: 'Expensive', very_expensive: 'Very expensive' }, colour: 'Colour by price level', allIn: 'incl. grid fee and tax', fees: 'Fixed fees', perMonth: 'kr/month', contractFee: 'contract', gridFee: 'grid', spot: 'Spot price', today: 'Today', low: 'low', high: 'high', avg: 'avg', tomorrow: 'Tomorrow',
     none: 'No price sensors found. Add the Elkollen integration.', noData: 'Waiting for prices…',
-    edTitle: 'Title (optional)', edEntity: 'Spot price sensor (optional)', edContracts: 'Contracts to show', edChart: 'Show price chart', edColour: 'Colour prices by level (green to red)', edAllIn: 'Show price incl. grid fee and tax', edSeries: 'Chart shows',
+    edTitle: 'Title (optional)', edEntity: 'Spot price sensor (optional)', edContracts: 'Contracts to show', edChart: 'Show price chart', edLayout: 'Layout', layList: 'List', layGrid: 'Tiles (for wide panels)', edDays: 'Chart days', daysBoth: 'Today and tomorrow', daysToday: 'Today only', edHeight: 'Chart height (px)', edHeader: 'Show big headline price', edDesc: 'Show contract descriptions', edStats: 'Show spot price and today low/avg/high', edLegend: 'Show colour legend', edColour: 'Colour prices by level (green to red)', edAllIn: 'Show price incl. grid fee and tax', edSeries: 'Chart shows',
     auto: 'Automatic', series_spot: 'Spot price', series_kvartspris: 'Kvartspris (spot + markup)',
   },
   sv: {
@@ -35,7 +42,7 @@ const I18N = {
     },
     lastMonth: 'förra månaden', levels: { cheap: 'Billigt', normal: 'Normalt', expensive: 'Dyrt', very_expensive: 'Mycket dyrt' }, colour: 'Färga efter prisnivå', allIn: 'inkl. nät och skatt', fees: 'Fasta avgifter', perMonth: 'kr/månad', contractFee: 'avtal', gridFee: 'elnät', spot: 'Spotpris', today: 'Idag', low: 'lägst', high: 'högst', avg: 'snitt', tomorrow: 'Imorgon',
     none: 'Inga prissensorer hittades. Lägg till integrationen Elkollen.', noData: 'Väntar på priser…',
-    edTitle: 'Rubrik (valfritt)', edEntity: 'Spotprissensor (valfritt)', edContracts: 'Avtal att visa', edChart: 'Visa prisdiagram', edColour: 'Färga priser efter nivå (grönt till rött)', edAllIn: 'Visa pris inkl. nät och skatt', edSeries: 'Diagrammet visar',
+    edTitle: 'Rubrik (valfritt)', edEntity: 'Spotprissensor (valfritt)', edContracts: 'Avtal att visa', edChart: 'Visa prisdiagram', edLayout: 'Layout', layList: 'Lista', layGrid: 'Rutor (för breda paneler)', edDays: 'Dagar i diagrammet', daysBoth: 'Idag och imorgon', daysToday: 'Bara idag', edHeight: 'Diagramhöjd (px)', edHeader: 'Visa stort rubrikpris', edDesc: 'Visa avtalsbeskrivningar', edStats: 'Visa spotpris och dagens lägsta/snitt/högsta', edLegend: 'Visa färgförklaring', edColour: 'Färga priser efter nivå (grönt till rött)', edAllIn: 'Visa pris inkl. nät och skatt', edSeries: 'Diagrammet visar',
     auto: 'Automatiskt', series_spot: 'Spotpris', series_kvartspris: 'Kvartspris (spot + påslag)',
   },
 };
@@ -51,7 +58,7 @@ function findSpot(hass, wanted, area) {
 
 class ElkollenCard extends HTMLElement {
   setConfig(config) {
-    this._config = { chart: true, chart_series: 'auto', all_in: true, colours: true, ...config };
+    this._config = { chart: true, chart_series: 'auto', chart_days: 'both', chart_height: 110, layout: 'list', show_header: true, show_descriptions: true, show_stats: true, show_legend: true, all_in: true, colours: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this._render();
   }
@@ -72,7 +79,7 @@ class ElkollenCard extends HTMLElement {
   _fmt1(v) { return Number(v).toLocaleString(locale(this._hass), { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 
   _chart(spot, series, T) {
-    const pts = [...(spot.attributes.today || []), ...(spot.attributes.tomorrow || [])]
+    const pts = [...(spot.attributes.today || []), ...(this._config.chart_days === 'today' ? [] : (spot.attributes.tomorrow || []))]
       .map((p) => ({ t: new Date(p.s), v: Number(p[series]), l: p[series === 'q' ? 'ql' : 'pl'] })).filter((p) => !Number.isNaN(p.v));
     if (pts.length < 2) return '';
     const vals = pts.map((p) => p.v);
@@ -95,7 +102,7 @@ class ElkollenCard extends HTMLElement {
       }).join('');
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     const avgY = H - ((avg - lo) / span) * H;
-    return `<div class="chart"><svg viewBox="0 0 ${n} ${H}" preserveAspectRatio="none">${bars}<line class="avg" x1="0" x2="${n}" y1="${avgY}" y2="${avgY}"/></svg><div class="ticks">${ticks}</div></div>`;
+    return `<div class="chart"><svg style="height:${Number(this._config.chart_height) || 110}px" viewBox="0 0 ${n} ${H}" preserveAspectRatio="none">${bars}<line class="avg" x1="0" x2="${n}" y1="${avgY}" y2="${avgY}"/></svg><div class="ticks">${ticks}</div></div>`;
   }
 
   _render() {
@@ -115,14 +122,14 @@ class ElkollenCard extends HTMLElement {
       const prev = c === 'rorligt' && by.rorligt_prev_month && by.rorligt_prev_month.state !== 'unavailable'
         ? ` · ${esc(T.lastMonth)} ${esc(this._fmt(by.rorligt_prev_month.state, unit))}` : '';
       return `<div class="row"><div class="what"><div class="name">${esc(T.names[c])}${est ? `<span class="est">${esc(T.estimate)}</span>` : ''}</div>
-        <div class="sub">${esc(T.sub[c])}${prev}</div></div>
+        <div class="sub">${cfg.show_descriptions === false ? esc(prev.replace(/^ · /, '')) : esc(T.sub[c]) + prev}</div></div>
         <div class="price"><span class="v">${dot(s)}${esc(this._fmt(s.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
         ${cfg.all_in !== false && s.attributes.all_in != null ? `<div class="allin">${esc(this._fmt(s.attributes.all_in, unit))} ${esc(unitTxt)} ${esc(T.allIn)}</div>` : ''}</div></div>`;
     }).join('');
     const head = wanted.length ? by[wanted[0]] : spot;
     const today = (spot.attributes.today || []).map((p) => Number(p.p)).filter((v) => !Number.isNaN(v));
     const stat = (label, v) => `<div class="stat"><div class="l">${esc(label)}</div><div class="n">${esc(this._fmt(v, unit))}</div></div>`;
-    const stats = today.length ? `<div class="stats">${stat(T.spot, spot.state)}${stat(`${T.today} ${T.low}`, Math.min(...today))}${stat(`${T.today} ${T.avg}`, today.reduce((a, b) => a + b, 0) / today.length)}${stat(`${T.today} ${T.high}`, Math.max(...today))}</div>` : '';
+    const stats = cfg.show_stats !== false && today.length ? `<div class="stats">${stat(T.spot, spot.state)}${stat(`${T.today} ${T.low}`, Math.min(...today))}${stat(`${T.today} ${T.avg}`, today.reduce((a, b) => a + b, 0) / today.length)}${stat(`${T.today} ${T.high}`, Math.max(...today))}</div>` : '';
     let series = cfg.chart_series === 'spot' ? 'p' : cfg.chart_series === 'kvartspris' ? 'q' : (by.kvartspris ? 'q' : 'p');
     const chart = cfg.chart === false ? '' : this._chart(spot, series, T);
     const f0 = wanted.length ? by[wanted[0]].attributes : {};
@@ -150,6 +157,9 @@ class ElkollenCard extends HTMLElement {
       .price { white-space:nowrap; text-align:right; }
       .price .v { font-size:1.5em; font-weight:600; color:var(--primary-text-color); }
       .price .u { margin-left:5px; font-size:.8em; color:var(--secondary-text-color); }
+      .rows.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+      .rows.grid .row { flex-direction:column; align-items:flex-start; border:1px solid var(--divider-color); border-radius:12px; padding:14px 16px; }
+      .rows.grid .price { text-align:left; margin-top:8px; }
       .allin { font-size:.78em; color:var(--secondary-text-color); margin-top:2px; }
       .fees { margin-top:8px; font-size:.8em; color:var(--secondary-text-color); }
       .stats { display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:6px; padding-top:12px; border-top:1px solid var(--divider-color); }
@@ -165,9 +175,9 @@ class ElkollenCard extends HTMLElement {
       .tick { position:absolute; transform:translateX(-50%); font-size:.72em; color:var(--secondary-text-color); } .tick.day { font-weight:600; transform:none; }
     </style>
     <ha-card><div class="top"><div class="title">${esc(title)}<span class="area">${esc(area)}</span></div>
-      <div class="big"><span class="v">${dot(head)}${esc(this._fmt(head.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
-      <div class="l">${esc(T.now)}${wanted.length ? ' · ' + esc(T.names[wanted[0]]) : ''}</div></div></div>
-      <div class="rows">${rows}</div>${fees}${stats}${chart}${chart && colours ? legend : ''}</ha-card>`;
+      ${cfg.show_header === false ? '' : `<div class="big"><span class="v">${dot(head)}${esc(this._fmt(head.state, unit))}</span><span class="u">${esc(unitTxt)}</span>
+      <div class="l">${esc(T.now)}${wanted.length ? ' · ' + esc(T.names[wanted[0]]) : ''}</div></div>`}</div>
+      <div class="rows${cfg.layout === 'grid' ? ' grid' : ''}">${rows}</div>${fees}${stats}${chart}${chart && colours && cfg.show_legend !== false ? legend : ''}</ha-card>`;
   }
 }
 customElements.define('elkollen-card', ElkollenCard);
@@ -193,10 +203,17 @@ class ElkollenCardEditor extends HTMLElement {
       { name: 'contracts', label_key: 'edContracts', selector: { select: { multiple: true, mode: 'list', options: ORDER.map((c) => ({ value: c, label: T.names[c] })) } } },
       { name: 'all_in', label_key: 'edAllIn', selector: { boolean: {} } },
       { name: 'colours', label_key: 'edColour', selector: { boolean: {} } },
+      { name: 'layout', label_key: 'edLayout', selector: { select: { mode: 'dropdown', options: [{ value: 'list', label: T.layList }, { value: 'grid', label: T.layGrid }] } } },
+      { name: 'show_header', label_key: 'edHeader', selector: { boolean: {} } },
+      { name: 'show_descriptions', label_key: 'edDesc', selector: { boolean: {} } },
+      { name: 'show_stats', label_key: 'edStats', selector: { boolean: {} } },
       { name: 'chart', label_key: 'edChart', selector: { boolean: {} } },
+      { name: 'chart_days', label_key: 'edDays', selector: { select: { mode: 'dropdown', options: [{ value: 'both', label: T.daysBoth }, { value: 'today', label: T.daysToday }] } } },
+      { name: 'chart_height', label_key: 'edHeight', selector: { number: { min: 60, max: 400, step: 10, mode: 'box' } } },
+      { name: 'show_legend', label_key: 'edLegend', selector: { boolean: {} } },
       { name: 'chart_series', label_key: 'edSeries', selector: { select: { mode: 'dropdown', options: [{ value: 'auto', label: T.auto }, { value: 'spot', label: T.series_spot }, { value: 'kvartspris', label: T.series_kvartspris }] } } },
     ];
-    this._form.data = { chart: true, all_in: true, colours: true, chart_series: 'auto', ...this._config };
+    this._form.data = { chart: true, layout: 'list', chart_days: 'both', chart_height: 110, show_header: true, show_descriptions: true, show_stats: true, show_legend: true, all_in: true, colours: true, chart_series: 'auto', ...this._config };
   }
 }
 customElements.define('elkollen-card-editor', ElkollenCardEditor);
