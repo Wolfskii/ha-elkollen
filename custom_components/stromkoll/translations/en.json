@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Strömkoll – where do you live?",
+        "description": "Type your **city or municipality** (e.g. *Göteborg*, *Malmö*, *Umeå*) and the right price area is found for you. Or leave it empty and pick the area yourself. Sweden has four: SE1 (far north) to SE4 (south). To follow several areas, add the integration once per area.",
+        "data": {
+          "search": "City or municipality (Stad eller kommun)",
+          "area": "…or price area (Elområde)"
+        }
+      },
+      "pick_place": {
+        "title": "Which place?",
+        "description": "Several municipalities match. Pick yours; the price area is shown after the name.",
+        "data": {
+          "place": "Municipality (Kommun)"
+        }
+      },
+      "pick_area": {
+        "title": "{place} is in two price areas",
+        "description": "Part of {place} is in {areas}. Pick the one where you live. You can add the other later.",
+        "data": {
+          "area": "Price area (Elområde)"
+        }
+      },
+      "contracts": {
+        "title": "Contracts to track ({area})",
+        "description": "Choose the Göteborg Energi contract types you want to follow. You only need the ones you want to see; your own contract is just one of them. Prices come from the free elprisetjustnu.se service, so no account or API key is needed.",
+        "data": {
+          "contracts": "Contracts (Avtal)"
+        }
+      },
+      "prices": {
+        "title": "Contract prices (Avtalspriser)",
+        "description": "The markups (*påslag* + *rörliga kostnader*) are what Göteborg Energi adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown on goteborgenergi.se. The defaults match the public price comparison on the site, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
+        "data": {
+          "markup_rorligt": "Rörligt markup (öre/kWh, excl. VAT)",
+          "markup_kvartspris": "Kvartspris markup (öre/kWh, excl. VAT)",
+          "fixed_fast_1y": "Fast 1 year price (öre/kWh, incl. VAT)",
+          "fixed_vintersakra_3m": "Vintersäkra 3 months price (öre/kWh, incl. VAT)",
+          "fixed_vintersakra_6m": "Vintersäkra 6 months price (öre/kWh, incl. VAT)",
+          "include_vat": "Show prices including VAT (25 %)",
+          "unit": "Unit"
+        }
+      },
+      "costs": {
+        "title": "Grid fee, energy tax and monthly fees",
+        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg Energi Nät price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
+        "data": {
+          "energy_tax": "Energy tax (öre/kWh incl. VAT)",
+          "grid_preset": "Grid fee price list",
+          "grid_fee_ore": "Own grid transfer fee (öre/kWh incl. VAT)",
+          "grid_fee_monthly": "Own grid monthly fee (kr/month incl. VAT)",
+          "contract_fee_monthly": "Electricity contract monthly fee (kr/month incl. VAT)"
+        }
+      }
+    },
+    "error": {
+      "no_contract": "Select at least one contract.",
+      "no_place": "No municipality matches that. Check the spelling, or leave it empty and pick a price area."
+    },
+    "abort": {
+      "already_configured": "This price area is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Contracts to track",
+        "data": {
+          "contracts": "Contracts (Avtal)"
+        }
+      },
+      "prices": {
+        "title": "Contract prices",
+        "description": "The markups (*påslag* + *rörliga kostnader*) are what Göteborg Energi adds on top of the spot price, in öre/kWh **excluding** VAT. Fixed prices are the öre/kWh **including** VAT shown on goteborgenergi.se. The defaults match the public price comparison on the site, but prices change: check your contract or invoice and adjust. You can change everything later under *Configure*.",
+        "data": {
+          "markup_rorligt": "Rörligt markup (öre/kWh, excl. VAT)",
+          "markup_kvartspris": "Kvartspris markup (öre/kWh, excl. VAT)",
+          "fixed_fast_1y": "Fast 1 year price (öre/kWh, incl. VAT)",
+          "fixed_vintersakra_3m": "Vintersäkra 3 months price (öre/kWh, incl. VAT)",
+          "fixed_vintersakra_6m": "Vintersäkra 6 months price (öre/kWh, incl. VAT)",
+          "include_vat": "Show prices including VAT (25 %)",
+          "unit": "Unit"
+        }
+      },
+      "costs": {
+        "title": "Grid fee, energy tax and monthly fees",
+        "description": "Optional extras so the card can show your **all-in price per kWh**.\\n\\n**Energy tax** is pre-filled for your municipality (45 öre/kWh including VAT is the 2026 standard rate).\\n\\n**Grid fee (elnätsavgift):** pick a ready-made Göteborg Energi Nät price list (2026), or choose *Own values* and type your grid owner's transfer fee (öre/kWh including VAT) and monthly fee (kr). Houses also pay a power fee (kr/kW) that is not included.\\n\\n**Contract monthly fee:** the fixed fee on your electricity contract (see your invoice). Leave 0 to ignore any of these.",
+        "data": {
+          "energy_tax": "Energy tax (öre/kWh incl. VAT)",
+          "grid_preset": "Grid fee price list",
+          "grid_fee_ore": "Own grid transfer fee (öre/kWh incl. VAT)",
+          "grid_fee_monthly": "Own grid monthly fee (kr/month incl. VAT)",
+          "contract_fee_monthly": "Electricity contract monthly fee (kr/month incl. VAT)"
+        }
+      }
+    },
+    "error": {
+      "no_contract": "Select at least one contract."
+    }
+  },
+  "selector": {
+    "contract": {
+      "options": {
+        "rorligt": "Rörligt: monthly average, no binding period",
+        "kvartspris": "Kvartspris: spot price every 15 minutes",
+        "mix": "Mix: half fixed (1 year), half variable",
+        "fast_1y": "Fast: fixed price, 1 year",
+        "vintersakra_3m": "Vintersäkra: fixed price, 3 months",
+        "vintersakra_6m": "Vintersäkra: fixed price, 6 months"
+      }
+    },
+    "area": {
+      "options": {
+        "SE1": "SE1 – Luleå (north)",
+        "SE2": "SE2 – Sundsvall",
+        "SE3": "SE3 – Stockholm / Göteborg",
+        "SE4": "SE4 – Malmö (south)"
+      }
+    },
+    "unit": {
+      "options": {
+        "ore": "öre/kWh",
+        "sek": "SEK/kWh"
+      }
+    },
+    "grid_preset": {
+      "options": {
+        "none": "Own values (below)",
+        "goteborg_apartment": "Göteborg Energi Nät – apartment, 2026 (132.50 kr/month + 37.5 öre/kWh)",
+        "goteborg_house": "Göteborg Energi Nät – house up to 63 A, 2026 (205 kr/month + 23 öre/kWh)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "spot": {
+        "name": "Spot price"
+      },
+      "spot_next": {
+        "name": "Spot price next quarter"
+      },
+      "spot_avg_today": {
+        "name": "Spot price average today"
+      },
+      "spot_min_today": {
+        "name": "Spot price lowest today"
+      },
+      "spot_max_today": {
+        "name": "Spot price highest today"
+      },
+      "rorligt": {
+        "name": "Rörligt (monthly average)"
+      },
+      "rorligt_prev_month": {
+        "name": "Rörligt last month"
+      },
+      "kvartspris": {
+        "name": "Kvartspris (quarter-hour price)"
+      },
+      "mix": {
+        "name": "Mix"
+      },
+      "fast_1y": {
+        "name": "Fast 1 year"
+      },
+      "vintersakra_3m": {
+        "name": "Vintersäkra 3 months"
+      },
+      "vintersakra_6m": {
+        "name": "Vintersäkra 6 months"
+      },
+      "grid_and_tax": {
+        "name": "Grid fee and energy tax"
+      }
+    }
+  }
+}

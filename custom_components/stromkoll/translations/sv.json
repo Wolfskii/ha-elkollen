@@ -1,0 +1,179 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Strömkoll – var bor du?",
+        "description": "Skriv din **stad eller kommun** (t.ex. *Göteborg*, *Malmö*, *Umeå*) så hittas rätt elområde åt dig. Eller lämna tomt och välj området själv. Sverige har fyra: SE1 (längst norr) till SE4 (söder). Vill du följa flera områden lägger du till integrationen en gång per område.",
+        "data": {
+          "search": "Stad eller kommun (City or municipality)",
+          "area": "…eller elområde (Price area)"
+        }
+      },
+      "pick_place": {
+        "title": "Vilken ort?",
+        "description": "Flera kommuner matchar. Välj din; elområdet visas efter namnet.",
+        "data": {
+          "place": "Kommun (Municipality)"
+        }
+      },
+      "pick_area": {
+        "title": "{place} ligger i två elområden",
+        "description": "Delar av {place} ligger i {areas}. Välj det där du bor. Du kan lägga till det andra senare.",
+        "data": {
+          "area": "Elområde (Price area)"
+        }
+      },
+      "contracts": {
+        "title": "Avtal att följa ({area})",
+        "description": "Välj de avtalstyper från Göteborg Energi du vill följa. Du behöver bara de du vill se; ditt eget avtal är bara ett av dem. Priserna hämtas från den kostnadsfria tjänsten elprisetjustnu.se, så inget konto eller API-nyckel behövs.",
+        "data": {
+          "contracts": "Avtal (Contracts)"
+        }
+      },
+      "prices": {
+        "title": "Avtalspriser (Contract prices)",
+        "description": "Påslagen (*påslag* + *rörliga kostnader*) är det Göteborg Energi lägger ovanpå spotpriset, i öre/kWh **exklusive** moms. Fasta priser är öre/kWh **inklusive** moms som på goteborgenergi.se. Standardvärdena motsvarar prisjämförelsen på webbplatsen, men priserna ändras: kontrollera ditt avtal eller din faktura och justera. Allt kan ändras senare under *Konfigurera*.",
+        "data": {
+          "markup_rorligt": "Påslag Rörligt (öre/kWh, exkl. moms)",
+          "markup_kvartspris": "Påslag Kvartspris (öre/kWh, exkl. moms)",
+          "fixed_fast_1y": "Fast 1 år, pris (öre/kWh, inkl. moms)",
+          "fixed_vintersakra_3m": "Vintersäkra 3 mån, pris (öre/kWh, inkl. moms)",
+          "fixed_vintersakra_6m": "Vintersäkra 6 mån, pris (öre/kWh, inkl. moms)",
+          "include_vat": "Visa priser inklusive moms (25 %)",
+          "unit": "Enhet"
+        }
+      },
+      "costs": {
+        "title": "Elnätsavgift, energiskatt och månadsavgifter",
+        "description": "Valfria tillägg så att kortet kan visa ditt **totalpris per kWh**.\\n\\n**Energiskatt** är förifylld för din kommun (45 öre/kWh inklusive moms är 2026 års normala nivå).\\n\\n**Elnätsavgift:** välj en färdig prislista från Göteborg Energi Nät (2026), eller välj *Egna värden* och skriv in ditt nätbolags överföringsavgift (öre/kWh inklusive moms) och månadsavgift (kr). Villor betalar även en effektavgift (kr/kW) som inte ingår.\\n\\n**Månadsavgift för elavtalet:** den fasta avgiften på ditt elavtal (se fakturan). Lämna 0 för att hoppa över något av detta.",
+        "data": {
+          "energy_tax": "Energiskatt (öre/kWh inkl. moms)",
+          "grid_preset": "Prislista elnätsavgift",
+          "grid_fee_ore": "Egen överföringsavgift (öre/kWh inkl. moms)",
+          "grid_fee_monthly": "Egen nätavgift per månad (kr inkl. moms)",
+          "contract_fee_monthly": "Månadsavgift elavtal (kr/månad inkl. moms)"
+        }
+      }
+    },
+    "error": {
+      "no_contract": "Välj minst ett avtal.",
+      "no_place": "Ingen kommun matchar. Kontrollera stavningen, eller lämna tomt och välj elområde."
+    },
+    "abort": {
+      "already_configured": "Det här elområdet är redan tillagt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Avtal att följa",
+        "data": {
+          "contracts": "Avtal (Contracts)"
+        }
+      },
+      "prices": {
+        "title": "Avtalspriser",
+        "description": "Påslagen (*påslag* + *rörliga kostnader*) är det Göteborg Energi lägger ovanpå spotpriset, i öre/kWh **exklusive** moms. Fasta priser är öre/kWh **inklusive** moms som på goteborgenergi.se. Standardvärdena motsvarar prisjämförelsen på webbplatsen, men priserna ändras: kontrollera ditt avtal eller din faktura och justera. Allt kan ändras senare under *Konfigurera*.",
+        "data": {
+          "markup_rorligt": "Påslag Rörligt (öre/kWh, exkl. moms)",
+          "markup_kvartspris": "Påslag Kvartspris (öre/kWh, exkl. moms)",
+          "fixed_fast_1y": "Fast 1 år, pris (öre/kWh, inkl. moms)",
+          "fixed_vintersakra_3m": "Vintersäkra 3 mån, pris (öre/kWh, inkl. moms)",
+          "fixed_vintersakra_6m": "Vintersäkra 6 mån, pris (öre/kWh, inkl. moms)",
+          "include_vat": "Visa priser inklusive moms (25 %)",
+          "unit": "Enhet"
+        }
+      },
+      "costs": {
+        "title": "Elnätsavgift, energiskatt och månadsavgifter",
+        "description": "Valfria tillägg så att kortet kan visa ditt **totalpris per kWh**.\\n\\n**Energiskatt** är förifylld för din kommun (45 öre/kWh inklusive moms är 2026 års normala nivå).\\n\\n**Elnätsavgift:** välj en färdig prislista från Göteborg Energi Nät (2026), eller välj *Egna värden* och skriv in ditt nätbolags överföringsavgift (öre/kWh inklusive moms) och månadsavgift (kr). Villor betalar även en effektavgift (kr/kW) som inte ingår.\\n\\n**Månadsavgift för elavtalet:** den fasta avgiften på ditt elavtal (se fakturan). Lämna 0 för att hoppa över något av detta.",
+        "data": {
+          "energy_tax": "Energiskatt (öre/kWh inkl. moms)",
+          "grid_preset": "Prislista elnätsavgift",
+          "grid_fee_ore": "Egen överföringsavgift (öre/kWh inkl. moms)",
+          "grid_fee_monthly": "Egen nätavgift per månad (kr inkl. moms)",
+          "contract_fee_monthly": "Månadsavgift elavtal (kr/månad inkl. moms)"
+        }
+      }
+    },
+    "error": {
+      "no_contract": "Välj minst ett avtal."
+    }
+  },
+  "selector": {
+    "contract": {
+      "options": {
+        "rorligt": "Rörligt: månadspris, ingen bindningstid",
+        "kvartspris": "Kvartspris: spotpris varje kvart",
+        "mix": "Mix: hälften fast (1 år), hälften rörligt",
+        "fast_1y": "Fast: fast pris, 1 år",
+        "vintersakra_3m": "Vintersäkra: fast pris, 3 månader",
+        "vintersakra_6m": "Vintersäkra: fast pris, 6 månader"
+      }
+    },
+    "area": {
+      "options": {
+        "SE1": "SE1 – Luleå (norr)",
+        "SE2": "SE2 – Sundsvall",
+        "SE3": "SE3 – Stockholm / Göteborg",
+        "SE4": "SE4 – Malmö (söder)"
+      }
+    },
+    "unit": {
+      "options": {
+        "ore": "öre/kWh",
+        "sek": "SEK/kWh"
+      }
+    },
+    "grid_preset": {
+      "options": {
+        "none": "Egna värden (nedan)",
+        "goteborg_apartment": "Göteborg Energi Nät – lägenhet 2026 (132,50 kr/mån + 37,5 öre/kWh)",
+        "goteborg_house": "Göteborg Energi Nät – villa upp till 63 A 2026 (205 kr/mån + 23 öre/kWh)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "spot": {
+        "name": "Spotpris"
+      },
+      "spot_next": {
+        "name": "Spotpris nästa kvart"
+      },
+      "spot_avg_today": {
+        "name": "Spotpris snitt idag"
+      },
+      "spot_min_today": {
+        "name": "Spotpris lägst idag"
+      },
+      "spot_max_today": {
+        "name": "Spotpris högst idag"
+      },
+      "rorligt": {
+        "name": "Rörligt (månadspris)"
+      },
+      "rorligt_prev_month": {
+        "name": "Rörligt förra månaden"
+      },
+      "kvartspris": {
+        "name": "Kvartspris"
+      },
+      "mix": {
+        "name": "Mix"
+      },
+      "fast_1y": {
+        "name": "Fast 1 år"
+      },
+      "vintersakra_3m": {
+        "name": "Vintersäkra 3 månader"
+      },
+      "vintersakra_6m": {
+        "name": "Vintersäkra 6 månader"
+      },
+      "grid_and_tax": {
+        "name": "Elnätsavgift och energiskatt"
+      }
+    }
+  }
+}
