@@ -8,7 +8,7 @@ import sys
 import types
 import unittest
 
-PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "el_kontrollen"
+PKG = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "elkollen"
 pkg = types.ModuleType("ge_pkg")
 pkg.__path__ = [str(PKG)]
 sys.modules["ge_pkg"] = pkg

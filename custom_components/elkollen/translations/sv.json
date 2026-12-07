@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "El-kontrollen – var bor du?",
+        "title": "Elkollen – var bor du?",
         "description": "Skriv din **stad eller kommun** (t.ex. *Göteborg*, *Malmö*, *Umeå*) så hittas rätt elområde åt dig. Eller lämna tomt och välj området själv. Sverige har fyra: SE1 (längst norr) till SE4 (söder). Vill du följa flera områden lägger du till integrationen en gång per område.",
         "data": {
           "search": "Stad eller kommun (City or municipality)",

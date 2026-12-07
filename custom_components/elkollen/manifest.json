@@ -1,13 +1,13 @@
 {
-  "domain": "el_kontrollen",
-  "name": "El-kontrollen",
+  "domain": "elkollen",
+  "name": "Elkollen",
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["http", "frontend"],
-  "documentation": "https://github.com/Wolfskii/El-kontrollen",
+  "documentation": "https://github.com/Wolfskii/ha-elkollen",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/Wolfskii/El-kontrollen/issues",
+  "issue_tracker": "https://github.com/Wolfskii/ha-elkollen/issues",
   "requirements": [],
   "version": "0.1.0"
 }

@@ -126,7 +126,7 @@ def _levels_schema(current: dict[str, Any]) -> vol.Schema:
     )
 
 
-class ElKontrollenConfigFlow(ConfigFlow, domain=DOMAIN):
+class ElkollenConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
@@ -249,17 +249,17 @@ class ElKontrollenConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_levels(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             data = dict(self._data)
-            title = f"El-kontrollen {data[CONF_AREA]}" + (f" ({data[CONF_PLACE]})" if data.get(CONF_PLACE) else "")
+            title = f"Elkollen {data[CONF_AREA]}" + (f" ({data[CONF_PLACE]})" if data.get(CONF_PLACE) else "")
             return self.async_create_entry(title=title, data=data, options={**self._prices, **user_input})
         return self.async_show_form(step_id="levels", data_schema=_levels_schema({}))
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        return ElKontrollenOptionsFlow()
+        return ElkollenOptionsFlow()
 
 
-class ElKontrollenOptionsFlow(OptionsFlow):
+class ElkollenOptionsFlow(OptionsFlow):
     def __init__(self) -> None:
         self._contracts: list[str] = []
         self._prices: dict[str, Any] = {}

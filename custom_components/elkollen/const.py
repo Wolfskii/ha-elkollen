@@ -1,7 +1,7 @@
-"""Constants for El-kontrollen."""
+"""Constants for Elkollen."""
 
-DOMAIN = "el_kontrollen"
-CARD_URL = "/el_kontrollen/el-kontrollen-card.js"
+DOMAIN = "elkollen"
+CARD_URL = "/elkollen/elkollen-card.js"
 
 CONF_AREA = "area"
 CONF_CONTRACTS = "contracts"

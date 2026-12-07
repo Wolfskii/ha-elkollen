@@ -1,6 +1,6 @@
-<p align="left"><img src="docs/logo.png" alt="El-kontrollen" width="140"></p>
+<p align="left"><img src="docs/logo.png" alt="Elkollen" width="140"></p>
 
-# El-kontrollen – electricity prices for Home Assistant
+# Elkollen – electricity prices for Home Assistant
 
 Live electricity prices for the contract types of **Göteborg Energi** (private customers): **Rörligt**, **Kvartspris**, **Mix**, **Fast** and **Vintersäkra**, plus the Nord Pool spot price for **any Swedish price area** (SE1–SE4). Find your area by typing your city or municipality. Includes a ready-made dashboard card. English and Swedish (*svenska*).
 
@@ -17,7 +17,7 @@ Live electricity prices for the contract types of **Göteborg Energi** (private 
 | **Mix** | Half Fast (1 year), half Rörligt. |
 | **Fast 1 year**, **Vintersäkra 3 / 6 months** | Fixed prices you enter (as shown on goteborgenergi.se). |
 
-Sensors (one device per price area, e.g. *El-kontrollen SE3*): spot price now / next quarter / today's average, lowest and highest, plus one sensor per contract you track. Units are öre/kWh (default) or SEK/kWh, with or without VAT.
+Sensors (one device per price area, e.g. *Elkollen SE3*): spot price now / next quarter / today's average, lowest and highest, plus one sensor per contract you track. Units are öre/kWh (default) or SEK/kWh, with or without VAT.
 
 ### Price colours
 
@@ -37,19 +37,19 @@ The markups and fixed prices default to what Göteborg Energi's public price com
 
 ## Install
 
-1. In Home Assistant open **HACS**, menu **Custom repositories**, add `https://github.com/Wolfskii/El-kontrollen` as type **Integration**, then download **El-kontrollen**.
+1. In Home Assistant open **HACS**, menu **Custom repositories**, add `https://github.com/Wolfskii/ha-elkollen` as type **Integration**, then download **Elkollen**.
 2. Restart Home Assistant.
-3. **Settings → Devices & services → Add integration → El-kontrollen.**
+3. **Settings → Devices & services → Add integration → Elkollen.**
 4. Type your **city or municipality** and the right price area is found for you (all 290 municipalities are built in; the few that lie in two areas ask you to choose). Or leave it empty and pick SE1–SE4 yourself. Then pick the contracts you want to follow (your own contract is just one option) and check the prices.
 5. **Several areas?** Add the integration once per area (for example SE3 at home and SE4 for a cabin in Skåne). Each area becomes its own device.
 6. Change contracts or prices later under the integration's **Configure**.
 
 ## The dashboard card
 
-The card is registered automatically (no resource to add). Add it from the card picker (*El-kontrollen electricity price*) or in YAML:
+The card is registered automatically (no resource to add). Add it from the card picker (*Elkollen electricity price*) or in YAML:
 
 ```yaml
-type: custom:el-kontrollen-card
+type: custom:elkollen-card
 # everything below is optional
 title: Elpris
 area: SE3                                # which area's card this is, when you track several

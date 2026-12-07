@@ -1,4 +1,4 @@
-/* El-kontrollen electricity prices - custom:el-kontrollen-card
+/* Elkollen electricity prices - custom:elkollen-card
  * Shows the price you pay right now for the contract types you pick, plus a quarter-hour price chart.
  * Config:
  *   entity:       sensor.<...>_spot_price   (optional, found automatically)
@@ -22,7 +22,7 @@ const I18N = {
       mix: 'Half fixed, half variable', fast_1y: 'Fixed price, 1 year binding', vintersakra_3m: 'Fixed price for 3 months', vintersakra_6m: 'Fixed price for 6 months',
     },
     lastMonth: 'last month', levels: { cheap: 'Cheap', normal: 'Normal', expensive: 'Expensive', very_expensive: 'Very expensive' }, colour: 'Colour by price level', allIn: 'incl. grid fee and tax', fees: 'Fixed fees', perMonth: 'kr/month', contractFee: 'contract', gridFee: 'grid', spot: 'Spot price', today: 'Today', low: 'low', high: 'high', avg: 'avg', tomorrow: 'Tomorrow',
-    none: 'No price sensors found. Add the El-kontrollen integration.', noData: 'Waiting for prices…',
+    none: 'No price sensors found. Add the Elkollen integration.', noData: 'Waiting for prices…',
     edTitle: 'Title (optional)', edEntity: 'Spot price sensor (optional)', edContracts: 'Contracts to show', edChart: 'Show price chart', edColour: 'Colour prices by level (green to red)', edAllIn: 'Show price incl. grid fee and tax', edSeries: 'Chart shows',
     auto: 'Automatic', series_spot: 'Spot price', series_kvartspris: 'Kvartspris (spot + markup)',
   },
@@ -34,7 +34,7 @@ const I18N = {
       mix: 'Hälften fast, hälften rörligt', fast_1y: 'Fast pris, 1 års bindningstid', vintersakra_3m: 'Fast pris i 3 månader', vintersakra_6m: 'Fast pris i 6 månader',
     },
     lastMonth: 'förra månaden', levels: { cheap: 'Billigt', normal: 'Normalt', expensive: 'Dyrt', very_expensive: 'Mycket dyrt' }, colour: 'Färga efter prisnivå', allIn: 'inkl. nät och skatt', fees: 'Fasta avgifter', perMonth: 'kr/månad', contractFee: 'avtal', gridFee: 'elnät', spot: 'Spotpris', today: 'Idag', low: 'lägst', high: 'högst', avg: 'snitt', tomorrow: 'Imorgon',
-    none: 'Inga prissensorer hittades. Lägg till integrationen El-kontrollen.', noData: 'Väntar på priser…',
+    none: 'Inga prissensorer hittades. Lägg till integrationen Elkollen.', noData: 'Väntar på priser…',
     edTitle: 'Rubrik (valfritt)', edEntity: 'Spotprissensor (valfritt)', edContracts: 'Avtal att visa', edChart: 'Visa prisdiagram', edColour: 'Färga priser efter nivå (grönt till rött)', edAllIn: 'Visa pris inkl. nät och skatt', edSeries: 'Diagrammet visar',
     auto: 'Automatiskt', series_spot: 'Spotpris', series_kvartspris: 'Kvartspris (spot + påslag)',
   },
@@ -46,10 +46,10 @@ const locale = (hass) => ((hass && hass.language) || 'en');
 
 function findSpot(hass, wanted, area) {
   if (wanted && hass.states[wanted]) return hass.states[wanted];
-  return Object.values(hass.states).find((s) => s.attributes && s.attributes.integration === 'el_kontrollen' && s.attributes.contract === 'spot' && (!area || s.attributes.area === area));
+  return Object.values(hass.states).find((s) => s.attributes && s.attributes.integration === 'elkollen' && s.attributes.contract === 'spot' && (!area || s.attributes.area === area));
 }
 
-class ElKontrollenCard extends HTMLElement {
+class ElkollenCard extends HTMLElement {
   setConfig(config) {
     this._config = { chart: true, chart_series: 'auto', all_in: true, colours: true, ...config };
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
@@ -58,8 +58,8 @@ class ElKontrollenCard extends HTMLElement {
   set hass(hass) { this._hass = hass; this._render(); }
   getCardSize() { return 5; }
   getLayoutOptions() { return { grid_columns: 6, grid_min_columns: 3 }; }
-  static getStubConfig() { return { type: 'custom:el-kontrollen-card' }; }
-  static getConfigElement() { return document.createElement('el-kontrollen-card-editor'); }
+  static getStubConfig() { return { type: 'custom:elkollen-card' }; }
+  static getConfigElement() { return document.createElement('elkollen-card-editor'); }
   connectedCallback() { this._t = setInterval(() => this._render(), 60000); }
   disconnectedCallback() { clearInterval(this._t); }
 
@@ -104,7 +104,7 @@ class ElKontrollenCard extends HTMLElement {
     const spot = findSpot(this._hass, cfg.entity, cfg.area);
     if (!spot) { this.shadowRoot.innerHTML = `<ha-card><div style="padding:16px">${esc(T.none)}</div></ha-card>`; return; }
     const area = spot.attributes.area, unit = spot.attributes.unit || 'ore';
-    const all = Object.values(this._hass.states).filter((s) => s.attributes && s.attributes.integration === 'el_kontrollen' && s.attributes.area === area);
+    const all = Object.values(this._hass.states).filter((s) => s.attributes && s.attributes.integration === 'elkollen' && s.attributes.area === area);
     const by = Object.fromEntries(all.map((s) => [s.attributes.contract, s]));
     const wanted = (cfg.contracts && cfg.contracts.length ? cfg.contracts : ORDER).filter((c) => by[c]);
     const unitTxt = unit === 'sek' ? T.unitSek : T.unitOre;
@@ -170,9 +170,9 @@ class ElKontrollenCard extends HTMLElement {
       <div class="rows">${rows}</div>${fees}${stats}${chart}${chart && colours ? legend : ''}</ha-card>`;
   }
 }
-customElements.define('el-kontrollen-card', ElKontrollenCard);
+customElements.define('elkollen-card', ElkollenCard);
 
-class ElKontrollenCardEditor extends HTMLElement {
+class ElkollenCardEditor extends HTMLElement {
   setConfig(config) { this._config = config; this._draw(); }
   set hass(hass) { this._hass = hass; this._draw(); }
   _draw() {
@@ -189,7 +189,7 @@ class ElKontrollenCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = [
       { name: 'title', label_key: 'edTitle', selector: { text: {} } },
-      { name: 'entity', label_key: 'edEntity', selector: { entity: { domain: 'sensor', integration: 'el_kontrollen' } } },
+      { name: 'entity', label_key: 'edEntity', selector: { entity: { domain: 'sensor', integration: 'elkollen' } } },
       { name: 'contracts', label_key: 'edContracts', selector: { select: { multiple: true, mode: 'list', options: ORDER.map((c) => ({ value: c, label: T.names[c] })) } } },
       { name: 'all_in', label_key: 'edAllIn', selector: { boolean: {} } },
       { name: 'colours', label_key: 'edColour', selector: { boolean: {} } },
@@ -199,10 +199,10 @@ class ElKontrollenCardEditor extends HTMLElement {
     this._form.data = { chart: true, all_in: true, colours: true, chart_series: 'auto', ...this._config };
   }
 }
-customElements.define('el-kontrollen-card-editor', ElKontrollenCardEditor);
+customElements.define('elkollen-card-editor', ElkollenCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-  type: 'el-kontrollen-card', name: 'El-kontrollen electricity price',
+  type: 'elkollen-card', name: 'Elkollen electricity price',
   description: 'Current price per Göteborg Energi contract type plus a quarter-hour price chart', preview: false,
 });

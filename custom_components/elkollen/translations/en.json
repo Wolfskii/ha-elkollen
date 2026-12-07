@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "El-kontrollen – where do you live?",
+        "title": "Elkollen – where do you live?",
         "description": "Type your **city or municipality** (e.g. *Göteborg*, *Malmö*, *Umeå*) and the right price area is found for you. Or leave it empty and pick the area yourself. Sweden has four: SE1 (far north) to SE4 (south). To follow several areas, add the integration once per area.",
         "data": {
           "search": "City or municipality (Stad eller kommun)",

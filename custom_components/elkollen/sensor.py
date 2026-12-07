@@ -56,7 +56,7 @@ class PriceSensor(CoordinatorEntity[PriceCoordinator], SensorEntity):
             self._attr_suggested_display_precision = 3 if self._unit == UNIT_SEK else 1
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{entry.entry_id}")},
-            name=f"El-kontrollen {self._area}",
+            name=f"Elkollen {self._area}",
             manufacturer="Unofficial",
             model="Electricity prices",
             entry_type=DeviceEntryType.SERVICE,
